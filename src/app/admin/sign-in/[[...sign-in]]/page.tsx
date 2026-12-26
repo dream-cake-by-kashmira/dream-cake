@@ -5,7 +5,6 @@ import { auth } from '@clerk/nextjs/server';
 import { ArrowLeft } from 'lucide-react';
 import { BrandLogo } from '@/components/brand-logo';
 import { AdminSetupRequired } from '@/components/admin/admin-setup-required';
-import { DEFAULT_ADMIN_EMAIL } from '@/lib/admin-auth';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,8 +22,6 @@ export default async function AdminSignInPage() {
     redirect('/admin');
   }
 
-  const ownerEmail = (process.env.ADMIN_EMAIL || DEFAULT_ADMIN_EMAIL).split(',')[0]?.trim();
-
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-background px-4 py-12">
       <div className="mb-6 flex flex-col items-center text-center">
@@ -32,9 +29,6 @@ export default async function AdminSignInPage() {
         <h1 className="mt-4 font-serif text-3xl font-semibold text-foreground">
           Owner Studio Sign In
         </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Sign in with your authorized owner email ({ownerEmail || DEFAULT_ADMIN_EMAIL}) to open Admin View
-        </p>
       </div>
 
       <SignIn

@@ -1,6 +1,7 @@
 'use client';
 
 import { ClerkProvider } from '@clerk/nextjs';
+import { ReactLenis } from 'lenis/react';
 import { MotionConfig } from 'motion/react';
 import { Toaster } from '@/components/ui/sonner';
 
@@ -11,10 +12,15 @@ interface ProvidersProps {
 
 export function Providers({ children, clerkPublishableKey }: ProvidersProps) {
   const content = (
-    <MotionConfig reducedMotion="user">
-      {children}
-      <Toaster position="bottom-right" richColors closeButton />
-    </MotionConfig>
+    <ReactLenis
+      root
+      options={{ autoRaf: true, lerp: 0.1, smoothWheel: true, anchors: true }}
+    >
+      <MotionConfig reducedMotion="user">
+        {children}
+        <Toaster position="bottom-right" richColors closeButton />
+      </MotionConfig>
+    </ReactLenis>
   );
 
   if (clerkPublishableKey) {

@@ -30,7 +30,7 @@ export function CakeCard({ cake }: CakeCardProps) {
   });
 
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
+    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-xs transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-md">
       <Link
         href={`/cakes/${encodeURIComponent(cake.slug)}`}
         className="relative aspect-[4/3] w-full overflow-hidden bg-secondary"
@@ -42,7 +42,7 @@ export function CakeCard({ cake }: CakeCardProps) {
           fill
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
           className={cn(
-            'object-cover transition-transform duration-300 group-hover:scale-[1.03]',
+            'object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]',
             cake.imageUrl?.includes('cake-ring-ceremony') && 'object-[50%_20%]'
           )}
         />
