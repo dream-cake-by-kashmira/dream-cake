@@ -1,0 +1,101 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-serif: var(--font-cormorant), Georgia, "Times New Roman", serif;
+  --font-heading: var(--font-cormorant), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --color-blush-50: #fefbfb;
+  --color-blush-100: #faf0ef;
+  --color-blush-200: #f5dfdc;
+  --color-blush-300: #ecc6c0;
+  --color-gold-500: #c59b5f;
+  --color-gold-600: #9e7339;
+  --color-espresso-900: #241c1a;
+  --color-espresso-700: #5c4946;
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+}
+
+/* Lightest warm porcelain-ivory & soft petal blush theme drawn from the Dream Cake logo */
+:root {
+  --background: #fefbfb;
+  --foreground: #241c1a;
+  --card: #ffffff;
+  --card-foreground: #241c1a;
+  --popover: #ffffff;
+  --popover-foreground: #241c1a;
+  --primary: #241c1a;
+  --primary-foreground: #fefbfb;
+  --secondary: #faf0ef;
+  --secondary-foreground: #241c1a;
+  --muted: #f7eae8;
+  --muted-foreground: #6b5653;
+  --accent: #f4dedb;
+  --accent-foreground: #241c1a;
+  --destructive: #b43c3c;
+  --border: #efe0de;
+  --input: #e7d2cf;
+  --ring: #b88d48;
+  --radius: 0.75rem;
+  --sidebar: #fcf5f4;
+  --sidebar-foreground: #241c1a;
+  --sidebar-primary: #241c1a;
+  --sidebar-primary-foreground: #fefbfb;
+  --sidebar-accent: #f5e5e3;
+  --sidebar-accent-foreground: #241c1a;
+  --sidebar-border: #efe0de;
+  --sidebar-ring: #b88d48;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    scroll-behavior: smooth;
+    @apply font-sans antialiased;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-heading);
+    text-wrap: balance;
+  }
+}
