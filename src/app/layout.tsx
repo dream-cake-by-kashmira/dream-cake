@@ -37,7 +37,7 @@ export const metadata: Metadata = {
     url: siteUrl,
     images: [
       {
-        url: '/images/cake-ring-ceremony.jpg',
+        url: '/assets/images/hero_blush_floral_cake_1797928475453.jpg',
         width: 702,
         height: 860,
         alt: 'Dream Cake by Kashmira handcrafted ring ceremony cake with fresh red roses',
@@ -49,7 +49,7 @@ export const metadata: Metadata = {
     title: 'Dream Cake by Kashmira — Handcrafted Celebration Cakes',
     description:
       'Handcrafted custom cakes in Bhuipara, Pandua, Hooghly. Self-pickup only — order directly on WhatsApp.',
-    images: ['/images/cake-ring-ceremony.jpg'],
+    images: ['/assets/images/hero_blush_floral_cake_1797928475453.jpg'],
   },
 };
 
@@ -63,7 +63,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     description:
       'Beautifully handcrafted custom cakes made with love for birthdays, engagements, and special moments. Self-pickup only from Bhuipara, Pandua, Hooghly.',
     url: siteUrl,
-    image: `${siteUrl}/images/cake-ring-ceremony.jpg`,
+    image: `${siteUrl}/assets/images/hero_blush_floral_cake_1797928475453.jpg`,
     address: {
       '@type': 'PostalAddress',
       streetAddress: 'Bhuipara',

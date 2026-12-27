@@ -1,18 +1,7 @@
-import { clerkMiddleware, createRouteMatcher } from '@clerk/nextjs/server';
+import { clerkMiddleware } from '@clerk/nextjs/server';
 import { NextResponse, type NextFetchEvent, type NextRequest } from 'next/server';
 
-const isAdminProtectedRoute = createRouteMatcher(['/admin', '/admin/((?!sign-in).*)']);
-
-const clerkHandler = clerkMiddleware(async (auth, req) => {
-  if (isAdminProtectedRoute(req)) {
-    const { userId } = await auth();
-    if (!userId) {
-      const signInUrl = new URL('/admin/sign-in', req.url);
-      return NextResponse.redirect(signInUrl);
-    }
-  }
-  return NextResponse.next();
-});
+const clerkHandler = clerkMiddleware();
 
 export function proxy(req: NextRequest, event: NextFetchEvent) {
   const hasClerkKeys = Boolean(

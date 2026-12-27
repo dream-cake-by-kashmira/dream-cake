@@ -28,11 +28,11 @@ export function AdminSetupRequired({ mode = 'dashboard' }: AdminSetupRequiredPro
           </h1>
 
           <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-            The Dream Cake by Kashmira owner dashboard uses Clerk authentication and Next.js server verification. Configure your environment variables before signing in.
+            The Dream Cake by Kashmira owner dashboard uses Clerk authentication and Next.js server verification. Add the required variables to your hosting provider&apos;s environment settings (or your root .env file locally), then redeploy before signing in.
           </p>
 
           <div className="mt-6 space-y-3 rounded-xl border border-border bg-background p-4 text-xs text-foreground">
-            <p className="font-semibold">Required Authentication Environment Variables (.env)</p>
+            <p className="font-semibold">Required Authentication Environment Variables</p>
             <ul className="space-y-1.5 font-mono text-muted-foreground">
               <li>NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY</li>
               <li>CLERK_SECRET_KEY</li>

@@ -13,8 +13,8 @@ export function AboutSection() {
           <div className="relative aspect-[4/5] overflow-hidden rounded-2xl border border-[#e9cfd5] bg-card p-2 shadow-xs">
             <div className="relative h-full w-full overflow-hidden rounded-xl">
               <SafeCakeImage
-                src="/images/cake-pink-floral-roses.jpg"
-                alt="Hand-piped pink rose garden cake by Kashmira"
+                src="/assets/images/cake_belgian_chocolate_truffle_1797928476623.jpg"
+                alt="Belgian chocolate truffle cake by Kashmira"
                 fill
                 sizes="(max-width: 1024px) 50vw, 25vw"
                 className="object-cover"
@@ -25,8 +25,8 @@ export function AboutSection() {
           <div className="relative mt-6 aspect-[4/5] overflow-hidden rounded-2xl border border-[#e9cfd5] bg-card p-2 shadow-xs">
             <div className="relative h-full w-full overflow-hidden rounded-xl">
               <SafeCakeImage
-                src="/images/cake-bento-bear.jpg"
-                alt="Custom yellow milestone bento cake by Kashmira"
+                src="/assets/images/cake_strawberry_vanilla_cream_1797928476950.jpg"
+                alt="Strawberry vanilla cake by Kashmira"
                 fill
                 sizes="(max-width: 1024px) 50vw, 25vw"
                 className="object-cover"

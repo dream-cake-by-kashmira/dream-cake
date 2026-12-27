@@ -37,14 +37,11 @@ export function CakeCard({ cake }: CakeCardProps) {
         aria-label={`Customize and view details for ${cake.name}`}
       >
         <SafeCakeImage
-          src={cake.imageUrl || '/images/cake-pink-floral-roses.jpg'}
+          src={cake.imageUrl || '/assets/images/hero_blush_floral_cake_1797928475453.jpg'}
           alt={cake.name}
           fill
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-          className={cn(
-            'object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]',
-            cake.imageUrl?.includes('cake-ring-ceremony') && 'object-[50%_20%]'
-          )}
+          className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
         />
       </Link>
 

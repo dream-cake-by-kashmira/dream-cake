@@ -21,7 +21,10 @@ export const toppingOptionSchema = z.object({
 export function isSafeImageUrl(rawUrl: string): boolean {
   const trimmed = rawUrl.trim();
   if (!trimmed) return false;
-  if (trimmed.startsWith('/images/') && !trimmed.includes('..')) {
+  if (
+    (trimmed.startsWith('/images/') || trimmed.startsWith('/assets/images/')) &&
+    !trimmed.includes('..')
+  ) {
     return true;
   }
   if (/^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/i.test(trimmed)) {
@@ -47,7 +50,7 @@ export const createProductSchema = z.object({
   imageUrl: z
     .string()
     .trim()
-    .refine(isSafeImageUrl, 'A valid http/https image URL or /images/ path is required'),
+    .refine(isSafeImageUrl, 'A valid http/https image URL or site image path is required'),
   cloudinaryPublicId: z.string().trim().min(1, 'Image identifier is required').max(300),
   category: z.string().trim().min(1).max(80).optional().default('Signature Cakes'),
   itemType: z.enum(['cake', 'cupcake', 'pastry', 'bento', 'other']).optional().default('cake'),
@@ -72,7 +75,7 @@ export const updateProductSchema = z
     imageUrl: z
       .string()
       .trim()
-      .refine(isSafeImageUrl, 'A valid http/https image URL or /images/ path is required'),
+      .refine(isSafeImageUrl, 'A valid http/https image URL or site image path is required'),
     cloudinaryPublicId: z.string().trim().min(1, 'Image identifier is required').max(300),
     category: z.string().trim().min(1).max(80),
     itemType: z.enum(['cake', 'cupcake', 'pastry', 'bento', 'other']),

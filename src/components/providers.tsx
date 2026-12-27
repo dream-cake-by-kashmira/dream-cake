@@ -14,7 +14,13 @@ export function Providers({ children, clerkPublishableKey }: ProvidersProps) {
   const content = (
     <ReactLenis
       root
-      options={{ autoRaf: true, lerp: 0.1, smoothWheel: true, anchors: true }}
+      options={{
+        autoRaf: true,
+        lerp: 0.1,
+        smoothWheel: true,
+        anchors: true,
+        allowNestedScroll: true,
+      }}
     >
       <MotionConfig reducedMotion="user">
         {children}

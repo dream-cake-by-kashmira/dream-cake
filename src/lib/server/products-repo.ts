@@ -277,7 +277,7 @@ export async function updateAdminProductRepo(
   const updated = await ProductModel.findByIdAndUpdate(
     id,
     { $set: updates },
-    { new: true, runValidators: true }
+    { returnDocument: 'after', runValidators: true }
   ).lean();
 
   if (!updated) {

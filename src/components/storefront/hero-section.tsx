@@ -124,8 +124,8 @@ export function HeroSection() {
           <div className="col-span-2 overflow-hidden rounded-2xl border border-[#ebd2ce] bg-card p-2 shadow-sm">
             <div className="relative aspect-[5/4] w-full overflow-hidden rounded-xl bg-secondary">
               <SafeCakeImage
-                src="/images/cake-ring-ceremony.jpg"
-                alt="Handcrafted Ring Ceremony floral cake by Dream Cake by Kashmira"
+                src="/assets/images/hero_blush_floral_cake_1797928475453.jpg"
+                alt="Handcrafted blush floral cake by Dream Cake by Kashmira"
                 fill
                 priority
                 sizes="(max-width: 1024px) 100vw, 50vw"
@@ -136,8 +136,8 @@ export function HeroSection() {
           <div className="overflow-hidden rounded-2xl border border-[#ebd2ce] bg-card p-1.5 shadow-xs">
             <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-secondary">
               <SafeCakeImage
-                src="/images/cake-pink-birthday.jpg"
-                alt="Pink rosette Happy Birthday cake by Kashmira"
+                src="/assets/images/cake_strawberry_vanilla_cream_1797928476950.jpg"
+                alt="Strawberry vanilla celebration cake by Kashmira"
                 fill
                 sizes="(max-width: 1024px) 50vw, 25vw"
                 className="object-cover"
@@ -147,8 +147,8 @@ export function HeroSection() {
           <div className="overflow-hidden rounded-2xl border border-[#ebd2ce] bg-card p-1.5 shadow-xs">
             <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-secondary">
               <SafeCakeImage
-                src="/images/cake-yellow-hearts.jpg"
-                alt="Pastel yellow hearts celebration cake by Kashmira"
+                src="/assets/images/cake_rasmalai_pistachio_fusion_1797928477860.jpg"
+                alt="Rasmalai pistachio fusion cake by Kashmira"
                 fill
                 sizes="(max-width: 1024px) 50vw, 25vw"
                 className="object-cover"

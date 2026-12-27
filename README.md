@@ -9,7 +9,7 @@ Full-stack custom cake showcase and owner management studio for **Dream Cake by 
 - **Unified Next.js App (`/src`)**:
   - Server Components (`src/app/**`) read directly from MongoDB Atlas (`src/lib/server/products-repo.ts`) with automatic graceful fallback to local demo data when `MONGODB_URI` is not set.
   - Route Handlers (`src/app/api/**`) serve public catalog endpoints and Clerk-verified admin CRUD + Cloudinary upload endpoints (`POST /api/admin/upload`).
-- **Route Protection (`src/proxy.ts`)**: Protects `/admin` routes using Clerk Next.js 16 `proxy`.
+- **Authentication (`src/proxy.ts`)**: Initializes Clerk request context; the admin page and each admin API route enforce authentication and owner authorization at the resource.
 - **Database (`src/lib/server/product-model.ts`)**: MongoDB Atlas via Mongoose (`previousSlugs`, `variants`, `flavors`, `toppings`, `itemType`, `allowsCustomName`).
 - **Media Storage (`src/lib/server/cloudinary.ts`)**: Direct server-side upload to Cloudinary (`dream-cake-kashmira` folder).
 - **Owner Auth (`src/lib/server/auth.ts`)**: Strictly verifies Clerk sessions and enforces `ADMIN_EMAIL` (default `dreamcake032@gmail.com`) / `ADMIN_CLERK_USER_ID`.
@@ -20,7 +20,8 @@ Full-stack custom cake showcase and owner management studio for **Dream Cake by 
 ## Project Structure
 
 ```text
-├── public/images/                   # Brand logo & storefront bakery photos
+├── public/images/                   # Brand logo
+├── public/assets/images/            # Storefront bakery photos
 └── src/
     ├── app/
     │   ├── api/                     # Pure Next.js Route Handlers
@@ -66,6 +67,8 @@ NEXT_PUBLIC_INSTAGRAM_URL=""
 NEXT_PUBLIC_FACEBOOK_URL=""
 APP_URL="http://localhost:3000"
 ```
+
+For production deployments, add `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, and `ADMIN_EMAIL` to the hosting provider's environment settings for the Production environment, then redeploy. The publishable and secret keys must belong to the same Clerk application. Add the values to Preview as well if preview deployments need admin access.
 
 ---
 

@@ -69,15 +69,10 @@ const CATEGORY_PRESETS = [
 const cakeFormSchema = z.object({
   name: z.string().trim().min(2, 'Item name must be at least 2 characters').max(140),
   price: z.number({ message: 'Please enter a valid price' }).min(0, 'Price must be 0 or greater'),
-  shortDescription: z
-    .string()
-    .trim()
-    .min(5, 'Short description must be at least 5 characters')
-    .max(260),
   description: z
     .string()
     .trim()
-    .min(10, 'Full description must be at least 10 characters')
+    .min(10, 'Description must be at least 10 characters')
     .max(4000),
   category: z.string().trim().min(1, 'Category is required').max(80),
   itemType: z.enum(['cake', 'cupcake', 'pastry', 'bento', 'other']),
@@ -111,6 +106,7 @@ export function CakeForm({
   const [cloudinaryPublicId, setCloudinaryPublicId] = useState(
     initialProduct?.cloudinaryPublicId || ''
   );
+  const [selectedImageFile, setSelectedImageFile] = useState<File | null>(null);
   const [localPreviewUrl, setLocalPreviewUrl] = useState<string | null>(null);
   const [uploadedFilename, setUploadedFilename] = useState<string | null>(null);
   const [uploadProgress, setUploadProgress] = useState<number>(0);
@@ -146,8 +142,7 @@ export function CakeForm({
     defaultValues: {
       name: initialProduct?.name || '',
       price: initialProduct?.price ?? 550,
-      shortDescription: initialProduct?.shortDescription || '',
-      description: initialProduct?.description || '',
+      description: initialProduct?.description || initialProduct?.shortDescription || '',
       category: initialProduct?.category || 'Birthday Cakes',
       itemType: initialProduct?.itemType || 'cake',
       isAvailable: initialProduct?.isAvailable ?? true,
@@ -265,7 +260,7 @@ export function CakeForm({
     toast.success(`Saved "${name}" to your Toppings list.`);
   };
 
-  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const inputEl = event.target;
     const file = inputEl.files?.[0];
     if (!file) return;
@@ -284,63 +279,24 @@ export function CakeForm({
 
     const preview = URL.createObjectURL(file);
     setLocalPreviewUrl(preview);
-    setUploadProgress(12);
-    setIsUploading(true);
-
-    try {
-      if (cloudinaryEnabled) {
-        const token = await tokenProvider();
-        if (!token) {
-          throw new Error('Your admin session expired. Please sign in again.');
-        }
-
-        const preparedFile = await prepareFileForBackendUpload(file);
-        const uploaded = await uploadCakeImage(token, preparedFile, (pct) => {
-          setUploadProgress(pct);
-        });
-
-        setImageUrl(uploaded.imageUrl);
-        setCloudinaryPublicId(uploaded.cloudinaryPublicId);
-        setUploadedFilename(file.name);
-        setLocalPreviewUrl(null);
-        toast.success('Photograph uploaded to Cloudinary.');
-        return;
-      }
-
-      const { dataUrl, publicId } = await processDeviceImageForLocalStorage(file, (pct) => {
-        setUploadProgress(pct);
-      });
-      setImageUrl(dataUrl);
-      setCloudinaryPublicId(publicId);
-      setUploadedFilename(file.name);
-      setLocalPreviewUrl(null);
-      toast.success(`Loaded "${file.name}" from your device.`);
-    } catch (error) {
-      const message = error instanceof Error ? error.message : 'Unable to load selected photo.';
-      setImageError(message);
-      setLocalPreviewUrl(null);
-      toast.error(message);
-    } finally {
-      setIsUploading(false);
-      inputEl.value = '';
-    }
+    setSelectedImageFile(file);
+    setUploadedFilename(file.name);
+    setUploadProgress(0);
+    inputEl.value = '';
   };
 
   const onSubmit = async (values: CakeFormValues) => {
     const cleanImageUrl = imageUrl.trim();
+    if (!selectedImageFile && !cleanImageUrl) {
+      setImageError('Please upload a photograph from your device.');
+      return;
+    }
+
     const fallbackKey =
       values.name
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/^-+|-+$/g, '') || 'custom';
-    const cleanPublicId =
-      cloudinaryPublicId.trim() ||
-      (cleanImageUrl.startsWith('data:') ? `device/${fallbackKey}` : `external/${fallbackKey}`);
-
-    if (!cleanImageUrl) {
-      setImageError('Please upload a photograph from your device or paste an HTTPS image URL.');
-      return;
-    }
 
     const sanitizedVariants = variants
       .map((v) => ({
@@ -368,22 +324,59 @@ export function CakeForm({
         ? Math.min(...sanitizedVariants.map((v) => v.price))
         : Math.max(0, Math.round(values.price));
 
-    const payload: ProductPayload = {
-      ...values,
-      price: startingPrice,
-      imageUrl: cleanImageUrl,
-      cloudinaryPublicId: cleanPublicId,
-      variants: sanitizedVariants,
-      flavors: sanitizedFlavors,
-      toppings: sanitizedToppings,
-    };
-
     setIsSubmitting(true);
     try {
       const token = await tokenProvider();
       if (!token) {
         throw new Error('Your admin session expired. Please sign in again.');
       }
+
+      let savedImageUrl = cleanImageUrl;
+      let savedCloudinaryPublicId = cloudinaryPublicId.trim();
+
+      if (selectedImageFile) {
+        setIsUploading(true);
+        setUploadProgress(1);
+
+        if (cloudinaryEnabled) {
+          const preparedFile = await prepareFileForBackendUpload(selectedImageFile);
+          const uploaded = await uploadCakeImage(token, preparedFile, (pct) => {
+            setUploadProgress(pct);
+          });
+          savedImageUrl = uploaded.imageUrl;
+          savedCloudinaryPublicId = uploaded.cloudinaryPublicId;
+        } else {
+          const processed = await processDeviceImageForLocalStorage(
+            selectedImageFile,
+            (pct) => setUploadProgress(pct)
+          );
+          savedImageUrl = processed.dataUrl;
+          savedCloudinaryPublicId = processed.publicId;
+        }
+
+        setImageUrl(savedImageUrl);
+        setCloudinaryPublicId(savedCloudinaryPublicId);
+        setSelectedImageFile(null);
+        setLocalPreviewUrl(null);
+        setUploadedFilename(null);
+      }
+
+      if (!savedCloudinaryPublicId) {
+        savedCloudinaryPublicId = savedImageUrl.startsWith('data:')
+          ? `device/${fallbackKey}`
+          : `external/${fallbackKey}`;
+      }
+
+      const payload: ProductPayload = {
+        ...values,
+        shortDescription: values.description.slice(0, 260),
+        price: startingPrice,
+        imageUrl: savedImageUrl,
+        cloudinaryPublicId: savedCloudinaryPublicId,
+        variants: sanitizedVariants,
+        flavors: sanitizedFlavors,
+        toppings: sanitizedToppings,
+      };
 
       const saved =
         isEditing && initialProduct
@@ -397,7 +390,6 @@ export function CakeForm({
         reset({
           name: '',
           price: 550,
-          shortDescription: '',
           description: '',
           category: 'Birthday Cakes',
           itemType: 'cake',
@@ -410,6 +402,7 @@ export function CakeForm({
         setToppings(ITEM_TYPE_PRESETS.cake.toppings);
         setImageUrl('');
         setCloudinaryPublicId('');
+        setSelectedImageFile(null);
         setLocalPreviewUrl(null);
         setUploadedFilename(null);
         setUploadProgress(0);
@@ -420,11 +413,11 @@ export function CakeForm({
       toast.error(message);
     } finally {
       setIsSubmitting(false);
+      setIsUploading(false);
     }
   };
 
   const previewSource = localPreviewUrl || imageUrl;
-  const displayedUrlValue = imageUrl.startsWith('data:') ? '' : imageUrl;
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="min-w-0 space-y-6">
@@ -469,7 +462,7 @@ export function CakeForm({
           <div className="border-b border-border/70 pb-3">
             <h3 className="font-serif text-lg font-semibold text-foreground">Item Details</h3>
             <p className="text-xs text-muted-foreground">
-              Name, category, base price, descriptions, and storefront visibility.
+              Name, category, base price, description, and storefront visibility.
             </p>
           </div>
 
@@ -528,25 +521,11 @@ export function CakeForm({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="cake-short-desc">Short Description *</Label>
+            <Label htmlFor="cake-description">Description *</Label>
             <Textarea
-              id="cake-short-desc"
-              rows={2}
-              placeholder="A brief 1-2 line summary displayed on item cards..."
-              {...register('shortDescription')}
-              className="bg-card"
-            />
-            {errors.shortDescription && (
-              <p className="text-xs text-destructive">{errors.shortDescription.message}</p>
-            )}
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="cake-full-desc">Full Description *</Label>
-            <Textarea
-              id="cake-full-desc"
-              rows={4}
-              placeholder="Flavour notes, box/serving details, and pickup notes..."
+              id="cake-description"
+              rows={5}
+              placeholder="Describe the cake, flavours, serving details, and pickup notes..."
               {...register('description')}
               className="bg-card"
             />
@@ -680,27 +659,11 @@ export function CakeForm({
             {uploadedFilename && !isUploading && (
               <p className="mt-2.5 flex items-center gap-1.5 text-xs font-medium text-[#5b6f4e]">
                 <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
-                <span className="truncate">Uploaded from device: {uploadedFilename}</span>
+                <span className="truncate">
+                  Selected from device: {uploadedFilename} · Uploads when you save
+                </span>
               </p>
             )}
-
-            <div className="mt-4 space-y-2 border-t border-border/70 pt-3.5">
-              <Label htmlFor="cake-image-url" className="text-xs font-medium">
-                Or Paste an HTTPS Image URL
-              </Label>
-              <Input
-                id="cake-image-url"
-                value={displayedUrlValue}
-                onChange={(e) => {
-                  setImageError(null);
-                  setUploadedFilename(null);
-                  setCloudinaryPublicId('');
-                  setImageUrl(e.target.value);
-                }}
-                placeholder="https://res.cloudinary.com/..."
-                className="h-9 bg-background text-xs"
-              />
-            </div>
 
             {imageError && <p className="mt-2.5 text-xs font-medium text-destructive">{imageError}</p>}
           </div>

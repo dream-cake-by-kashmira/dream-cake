@@ -1,5 +1,4 @@
 import { SiteHeader } from '@/components/storefront/site-header';
-import { OwnerAdminBar } from '@/components/storefront/owner-admin-bar';
 import { HeroSection } from '@/components/storefront/hero-section';
 import { FeaturedCakesSection } from '@/components/storefront/featured-cakes-section';
 import { AboutSection } from '@/components/storefront/about-section';
@@ -25,7 +24,6 @@ export default async function HomePage() {
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       <SiteHeader authorizedEmailsEnv={authorizedEmailsEnv} />
       <main className="flex-1">
-        <OwnerAdminBar authorizedEmailsEnv={authorizedEmailsEnv} />
         <HeroSection />
         <FeaturedCakesSection featuredCakes={featuredCakes} />
         <AboutSection />

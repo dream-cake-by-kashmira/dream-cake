@@ -164,7 +164,7 @@ export function OptionLibraryManager() {
             </Button>
           </div>
 
-          <div className="mt-4 max-h-96 space-y-2 overflow-y-auto pr-1">
+          <div data-lenis-prevent className="mt-4 max-h-96 space-y-2 overflow-y-auto overscroll-contain pr-1">
             {library.variants.map((variant, idx) => (
               <div key={`${variant.label}-${idx}`} className="flex items-center gap-2">
                 <Input
@@ -246,7 +246,7 @@ export function OptionLibraryManager() {
             </Button>
           </div>
 
-          <div className="mt-4 max-h-96 space-y-2 overflow-y-auto pr-1">
+          <div data-lenis-prevent className="mt-4 max-h-96 space-y-2 overflow-y-auto overscroll-contain pr-1">
             {library.flavors.map((flavor, idx) => (
               <div key={`${flavor.name}-${idx}`} className="flex items-center gap-2">
                 <Input
@@ -330,7 +330,7 @@ export function OptionLibraryManager() {
             </Button>
           </div>
 
-          <div className="mt-4 max-h-96 space-y-2 overflow-y-auto pr-1">
+          <div data-lenis-prevent className="mt-4 max-h-96 space-y-2 overflow-y-auto overscroll-contain pr-1">
             {library.toppings.map((topping, idx) => (
               <div key={`${topping.name}-${idx}`} className="flex items-center gap-2">
                 <Input

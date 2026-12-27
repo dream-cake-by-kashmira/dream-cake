@@ -12,10 +12,11 @@ import {
   validateImageUpload,
 } from './validation';
 
-test('isSafeImageUrl accepts https, http, safe /images/, and bounded raster data URIs while rejecting unsafe values', () => {
+test('isSafeImageUrl accepts https, http, safe site image paths, and bounded raster data URIs while rejecting unsafe values', () => {
   assert.equal(isSafeImageUrl('https://res.cloudinary.com/demo/image/upload/cake.jpg'), true);
   assert.equal(isSafeImageUrl('http://localhost:3000/images/cake-ring-ceremony.jpg'), true);
   assert.equal(isSafeImageUrl('/images/cake-pink-birthday.jpg'), true);
+  assert.equal(isSafeImageUrl('/assets/images/hero_blush_floral_cake_1797928475453.jpg'), true);
   assert.equal(isSafeImageUrl('data:image/jpeg;base64,/9j/4AAQ'), true);
 
   assert.equal(isSafeImageUrl('/images/../secret.txt'), false);
