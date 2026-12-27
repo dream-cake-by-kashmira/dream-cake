@@ -1050,7 +1050,7 @@ export function AdminDashboard({
 
       {/* Edit Cake Dialog */}
       <Dialog open={Boolean(editingCake)} onOpenChange={(open) => !open && setEditingCake(null)}>
-        <DialogContent className="h-[92dvh] max-h-[calc(100dvh-2rem)] w-[calc(100%-1.5rem)] max-w-5xl grid-cols-1 grid-rows-[auto_minmax(0,1fr)] gap-0 overflow-hidden bg-card p-0 sm:max-w-5xl">
+        <DialogContent className="max-h-[calc(100dvh-2rem)] w-[calc(100%-1.5rem)] max-w-5xl grid-cols-1 grid-rows-[auto_minmax(0,1fr)] gap-0 overflow-hidden bg-card p-0 sm:max-w-5xl">
           <DialogHeader className="min-w-0 border-b border-border bg-[#fcf6f5] px-4 py-4 pr-12 sm:px-8 sm:py-5 sm:pr-14">
             <div className="flex min-w-0 items-center gap-3 sm:gap-4">
               {editingCake && (
@@ -1079,10 +1079,7 @@ export function AdminDashboard({
             </div>
           </DialogHeader>
           {editingCake && (
-            <div
-              data-lenis-prevent
-              className="min-h-0 min-w-0 overflow-y-auto overscroll-contain px-4 py-5 touch-pan-y sm:px-8 sm:py-7"
-            >
+            <div className="min-h-0 min-w-0 overflow-y-auto overscroll-contain px-4 py-5 touch-pan-y sm:px-8 sm:py-7">
               <CakeForm
                 key={editingCake._id}
                 tokenProvider={() => getToken()}

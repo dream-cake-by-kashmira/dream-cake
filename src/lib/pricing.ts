@@ -25,6 +25,18 @@ export function getStartingPrice(cake: Pick<CakeProduct, 'price' | 'variants'>):
   return Number.isFinite(cake.price) && cake.price >= 0 ? cake.price : 0;
 }
 
+export function adjustVariantPricesFromStartingPrice(
+  variants: CakeVariantOption[],
+  previousStartingPrice: number,
+  nextStartingPrice: number
+): CakeVariantOption[] {
+  const priceDelta = Math.round(nextStartingPrice) - Math.round(previousStartingPrice);
+  return variants.map((variant) => ({
+    ...variant,
+    price: Math.max(0, variant.price + priceDelta),
+  }));
+}
+
 export function hasMultiplePrices(cake: Pick<CakeProduct, 'variants'>): boolean {
   const prices = new Set(
     (cake.variants || []).map((v) => v.price).filter((p) => Number.isFinite(p) && p >= 0)

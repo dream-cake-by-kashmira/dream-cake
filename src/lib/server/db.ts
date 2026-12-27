@@ -6,6 +6,8 @@ interface MongooseCache {
   promise: Promise<typeof mongoose | null> | null;
 }
 
+const SERVER_SELECTION_TIMEOUT_MS = 8_000;
+
 const globalForMongo = globalThis as typeof globalThis & {
   __dreamCakeMongoCache?: MongooseCache;
 };
@@ -17,20 +19,70 @@ const cache: MongooseCache = globalForMongo.__dreamCakeMongoCache ?? {
 
 globalForMongo.__dreamCakeMongoCache = cache;
 
-export async function connectDatabase(): Promise<boolean> {
-  if (cache.conn && mongoose.connection.readyState === 1) {
-    return true;
-  }
+function getConnectionReadyState(): number {
+  return mongoose.connection.readyState;
+}
 
+function waitForConnectionChange(): Promise<boolean> {
+  const connection = mongoose.connection;
+
+  return new Promise((resolve) => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const cleanup = () => {
+      if (timer) clearTimeout(timer);
+      connection.removeListener('connected', handleConnected);
+      connection.removeListener('disconnected', handleDisconnected);
+      connection.removeListener('error', handleDisconnected);
+    };
+    const finish = (connected: boolean) => {
+      cleanup();
+      resolve(connected);
+    };
+    const handleConnected = () => finish(true);
+    const handleDisconnected = () => finish(false);
+
+    connection.once('connected', handleConnected);
+    connection.once('disconnected', handleDisconnected);
+    connection.once('error', handleDisconnected);
+    timer = setTimeout(
+      () => finish(getConnectionReadyState() === 1),
+      SERVER_SELECTION_TIMEOUT_MS
+    );
+
+    if (getConnectionReadyState() === 1) {
+      finish(true);
+    } else if (getConnectionReadyState() === 0) {
+      finish(false);
+    }
+  });
+}
+
+export async function connectDatabase(): Promise<boolean> {
   const { mongodbUri } = getServerEnv();
   if (!mongodbUri) {
     return false;
   }
 
+  if (getConnectionReadyState() === 1) {
+    cache.conn = mongoose;
+    return true;
+  }
+
+  if (getConnectionReadyState() === 2 || getConnectionReadyState() === 3) {
+    const connected = await waitForConnectionChange();
+    if (connected && getConnectionReadyState() === 1) {
+      cache.conn = mongoose;
+      return true;
+    }
+    if (getConnectionReadyState() !== 0) {
+      return false;
+    }
+  }
+
   if (!cache.promise) {
     cache.promise = mongoose
       .connect(mongodbUri, {
-        serverSelectionTimeoutMS: 8000,
+        serverSelectionTimeoutMS: SERVER_SELECTION_TIMEOUT_MS,
       })
       .then((instance) => {
         cache.conn = instance;
@@ -47,6 +99,13 @@ export async function connectDatabase(): Promise<boolean> {
       });
   }
 
-  const connected = await cache.promise;
-  return Boolean(connected && mongoose.connection.readyState === 1);
+  const connectionPromise = cache.promise;
+  try {
+    const connected = await connectionPromise;
+    return Boolean(connected && getConnectionReadyState() === 1);
+  } finally {
+    if (cache.promise === connectionPromise) {
+      cache.promise = null;
+    }
+  }
 }

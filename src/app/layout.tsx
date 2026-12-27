@@ -18,7 +18,7 @@ const jakarta = Plus_Jakarta_Sans({
   display: 'swap',
 });
 
-const siteUrl = process.env.APP_URL || 'https://dreamcakebykashmira.com';
+const siteUrl = process.env.APP_URL || 'https://dream-cake-by-kashmira.vercel.app';
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

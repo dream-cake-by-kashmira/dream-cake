@@ -53,6 +53,7 @@ import type {
   CakeToppingOption,
   CakeVariantOption,
 } from '@/lib/types';
+import { adjustVariantPricesFromStartingPrice, getStartingPrice } from '@/lib/pricing';
 import { cn } from '@/lib/utils';
 
 const CATEGORY_PRESETS = [
@@ -99,8 +100,10 @@ export function CakeForm({
   onCancel,
 }: CakeFormProps) {
   const isEditing = Boolean(initialProduct);
+  const initialStartingPrice = initialProduct ? getStartingPrice(initialProduct) : 550;
 
   const [library, setLibrary] = useState<BakeryOptionLibrary>(() => readBakeryOptionLibrary());
+  const [priceBaseline, setPriceBaseline] = useState(initialStartingPrice);
 
   const [imageUrl, setImageUrl] = useState(initialProduct?.imageUrl || '');
   const [cloudinaryPublicId, setCloudinaryPublicId] = useState(
@@ -141,7 +144,7 @@ export function CakeForm({
     resolver: zodResolver(cakeFormSchema),
     defaultValues: {
       name: initialProduct?.name || '',
-      price: initialProduct?.price ?? 550,
+      price: initialStartingPrice,
       description: initialProduct?.description || initialProduct?.shortDescription || '',
       category: initialProduct?.category || 'Birthday Cakes',
       itemType: initialProduct?.itemType || 'cake',
@@ -179,6 +182,11 @@ export function CakeForm({
     const preset = ITEM_TYPE_PRESETS[nextType];
     setValue('itemType', nextType, { shouldValidate: true });
     setValue('category', preset.defaultCategory, { shouldValidate: true });
+    const presetStartingPrice = preset.variants.length
+      ? Math.min(...preset.variants.map((variant) => variant.price))
+      : 550;
+    setValue('price', presetStartingPrice, { shouldValidate: true });
+    setPriceBaseline(presetStartingPrice);
     setVariants(preset.variants.map((v) => ({ ...v })));
     setFlavors(preset.flavors.map((f) => ({ ...f })));
     setToppings(preset.toppings.map((t) => ({ ...t })));
@@ -319,10 +327,16 @@ export function CakeForm({
       }))
       .filter((t) => t.name.length > 0);
 
+    const requestedStartingPrice = Math.max(0, Math.round(values.price));
+    const pricedVariants = adjustVariantPricesFromStartingPrice(
+      sanitizedVariants,
+      priceBaseline,
+      requestedStartingPrice
+    );
     const startingPrice =
-      sanitizedVariants.length > 0
-        ? Math.min(...sanitizedVariants.map((v) => v.price))
-        : Math.max(0, Math.round(values.price));
+      pricedVariants.length > 0
+        ? Math.min(...pricedVariants.map((variant) => variant.price))
+        : requestedStartingPrice;
 
     setIsSubmitting(true);
     try {
@@ -373,7 +387,7 @@ export function CakeForm({
         price: startingPrice,
         imageUrl: savedImageUrl,
         cloudinaryPublicId: savedCloudinaryPublicId,
-        variants: sanitizedVariants,
+        variants: pricedVariants,
         flavors: sanitizedFlavors,
         toppings: sanitizedToppings,
       };
@@ -397,6 +411,7 @@ export function CakeForm({
           isFeatured: false,
           allowsCustomName: true,
         });
+        setPriceBaseline(550);
         setVariants(ITEM_TYPE_PRESETS.cake.variants);
         setFlavors(ITEM_TYPE_PRESETS.cake.flavors);
         setToppings(ITEM_TYPE_PRESETS.cake.toppings);
@@ -490,7 +505,7 @@ export function CakeForm({
                 className="h-11 bg-card tabular-nums"
               />
               <p className="text-[11px] text-muted-foreground">
-                Uses lowest variant price when size/pack variants are added.
+                Changing this shifts every size/pack price by the same amount.
               </p>
               {errors.price && <p className="text-xs text-destructive">{errors.price.message}</p>}
             </div>

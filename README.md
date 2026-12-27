@@ -38,7 +38,7 @@ Full-stack custom cake showcase and owner management studio for **Dream Cake by 
     │   └── ui/                      # UI primitives
     ├── lib/
     │   ├── server/                  # MongoDB, Cloudinary, Clerk auth, Zod validation, repo
-    │   └── *.ts                     # Pricing, WhatsApp builder, local studio catalog, tests
+    │   └── *.ts                     # Pricing, WhatsApp builder, local studio catalog
     └── proxy.ts                     # Next.js 16 Clerk route proxy
 ```
 
@@ -89,10 +89,9 @@ npm run dev
 
 Open `http://localhost:3000` for the storefront and `http://localhost:3000/admin` for Admin Studio.
 
-Run unit tests and checks:
+Run checks:
 
 ```bash
-npx --yes tsx --test src/lib/*.test.ts src/lib/server/*.test.ts
-npx tsc --noEmit --incremental false
+npm run typecheck
 npm run lint
 ```
