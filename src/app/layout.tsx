@@ -28,6 +28,10 @@ export const metadata: Metadata = {
   },
   description:
     'Beautifully handcrafted custom cakes made with love by Kashmira in Bhuipara, Pandua, Hooghly. Self-pickup only — customize flavours, weights, names, and toppings and order on WhatsApp.',
+  icons: {
+    icon: '/images/dream-cake-logo.png',
+    apple: '/images/dream-cake-logo.png',
+  },
   openGraph: {
     title: 'Dream Cake by Kashmira — Handcrafted Celebration Cakes',
     description:
