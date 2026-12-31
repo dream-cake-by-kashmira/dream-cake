@@ -2,7 +2,8 @@
 
 import Link from 'next/link';
 import { useClerk } from '@clerk/nextjs';
-import { LogOut, ShieldAlert } from 'lucide-react';
+import { Loader2, LogOut, ShieldAlert } from 'lucide-react';
+import { useState } from 'react';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { DEFAULT_ADMIN_EMAIL } from '@/lib/admin-auth';
 import { cn } from '@/lib/utils';
@@ -19,9 +20,15 @@ export function AdminUnauthorized({
   expectedEmail = DEFAULT_ADMIN_EMAIL,
 }: AdminUnauthorizedProps) {
   const { signOut } = useClerk();
+  const [isSigningOut, setIsSigningOut] = useState(false);
 
   const handleSignOut = async () => {
-    await signOut({ redirectUrl: '/admin/sign-in' });
+    setIsSigningOut(true);
+    try {
+      await signOut({ redirectUrl: '/admin/sign-in' });
+    } finally {
+      setIsSigningOut(false);
+    }
   };
 
   return (
@@ -55,9 +62,18 @@ export function AdminUnauthorized({
         </div>
 
         <div className="mt-6 flex flex-wrap gap-3">
-          <Button type="button" onClick={() => void handleSignOut()} className="h-10 bg-primary">
-            <LogOut className="mr-2 h-4 w-4" />
-            Sign Out &amp; Switch Account
+          <Button
+            type="button"
+            onClick={() => void handleSignOut()}
+            disabled={isSigningOut}
+            className="h-10 bg-primary"
+          >
+            {isSigningOut ? (
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            ) : (
+              <LogOut className="mr-2 h-4 w-4" />
+            )}
+            {isSigningOut ? 'Signing out...' : 'Sign Out & Switch Account'}
           </Button>
           <Link
             href="/"

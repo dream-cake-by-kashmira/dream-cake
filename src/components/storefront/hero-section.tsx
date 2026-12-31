@@ -37,13 +37,19 @@ export function HeroSection() {
             Freshly baked custom cakes by Kashmira. Pick your weight, flavour, custom name message, and toppings — then send your order on WhatsApp.
           </p>
 
-          <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-[#e7cfc9] bg-card px-4 py-3 text-xs leading-relaxed text-[#5c4946] sm:text-sm">
+          <Link
+            href="https://www.google.com/maps/search/?api=1&query=Dream+Cake+by+Kashmira&query_place_id=ChIJUTgqhKf1-DkR0n0Zddyoix4"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Open pickup location in Google Maps: ${siteConfig.pickupLocation}`}
+            className="mt-5 flex items-start gap-2.5 rounded-xl border border-[#e7cfc9] bg-card px-4 py-3 text-xs leading-relaxed text-[#5c4946] transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-[#d8b8b3] hover:bg-white/80 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm"
+          >
             <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#9e7339]" />
             <span>
               <strong className="font-semibold text-foreground">Pickup Only:</strong> Home delivery is not available right now. Please collect orders from{' '}
               <strong className="font-semibold text-foreground">{siteConfig.pickupLocation}</strong>.
             </span>
-          </div>
+          </Link>
 
           <div className="mt-7 flex flex-wrap items-center gap-3.5">
             <Link

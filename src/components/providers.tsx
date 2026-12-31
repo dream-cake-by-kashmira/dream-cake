@@ -1,8 +1,10 @@
 'use client';
 
+import { Suspense } from 'react';
 import { ClerkProvider } from '@clerk/nextjs';
 import { ReactLenis } from 'lenis/react';
 import { MotionConfig } from 'motion/react';
+import { NavigationLoader } from '@/components/storefront/navigation-loader';
 import { Toaster } from '@/components/ui/sonner';
 
 interface ProvidersProps {
@@ -23,6 +25,9 @@ export function Providers({ children, clerkPublishableKey }: ProvidersProps) {
       }}
     >
       <MotionConfig reducedMotion="user">
+        <Suspense fallback={null}>
+          <NavigationLoader />
+        </Suspense>
         {children}
         <Toaster position="bottom-right" richColors closeButton />
       </MotionConfig>

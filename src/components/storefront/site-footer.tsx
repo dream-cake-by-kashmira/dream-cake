@@ -36,13 +36,6 @@ export function SiteFooter() {
             <Link href="/#contact" className="transition-colors hover:text-foreground">
               Contact
             </Link>
-            <Link
-              href="/admin"
-              className="inline-flex items-center gap-1 text-[#9e7339] transition-colors hover:text-foreground"
-            >
-              <Lock className="h-3.5 w-3.5" />
-              Admin
-            </Link>
           </nav>
 
           <div className="flex flex-wrap items-center gap-2.5">

@@ -9,6 +9,7 @@ import {
   Edit3,
   ExternalLink,
   LayoutDashboard,
+  Loader2,
   LogOut,
   MapPin,
   Menu,
@@ -113,16 +114,20 @@ export function AdminDashboard({
   const [availabilityFilter, setAvailabilityFilter] = useState('all');
 
   const [isLoading, setIsLoading] = useState(true);
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const [authForbidden, setAuthForbidden] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const [editingCake, setEditingCake] = useState<CakeProduct | null>(null);
   const [deletingCake, setDeletingCake] = useState<CakeProduct | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [isSigningOut, setIsSigningOut] = useState(false);
+  const [updatingProductIds, setUpdatingProductIds] = useState<Set<string>>(() => new Set());
 
   const loadAllAdminData = useCallback(async () => {
     if (!isLoaded || !isSignedIn) return;
 
+    setIsRefreshing(true);
     try {
       const token = await getToken();
       if (!token) {
@@ -151,6 +156,7 @@ export function AdminDashboard({
       }
     } finally {
       setIsLoading(false);
+      setIsRefreshing(false);
     }
   }, [isLoaded, isSignedIn, getToken]);
 
@@ -191,6 +197,7 @@ export function AdminDashboard({
 
   const handleToggleAvailability = async (cake: CakeProduct, nextValue: boolean) => {
     const previous = cake.isAvailable;
+    setUpdatingProductIds((current) => new Set(current).add(cake._id));
     setProducts((prev) =>
       prev.map((p) => (p._id === cake._id ? { ...p, isAvailable: nextValue } : p))
     );
@@ -208,11 +215,18 @@ export function AdminDashboard({
         prev.map((p) => (p._id === cake._id ? { ...p, isAvailable: previous } : p))
       );
       toast.error(error instanceof Error ? error.message : 'Failed to update availability.');
+    } finally {
+      setUpdatingProductIds((current) => {
+        const next = new Set(current);
+        next.delete(cake._id);
+        return next;
+      });
     }
   };
 
   const handleToggleFeatured = async (cake: CakeProduct, nextValue: boolean) => {
     const previous = cake.isFeatured;
+    setUpdatingProductIds((current) => new Set(current).add(cake._id));
     setProducts((prev) =>
       prev.map((p) => (p._id === cake._id ? { ...p, isFeatured: nextValue } : p))
     );
@@ -230,6 +244,12 @@ export function AdminDashboard({
         prev.map((p) => (p._id === cake._id ? { ...p, isFeatured: previous } : p))
       );
       toast.error(error instanceof Error ? error.message : 'Failed to update featured status.');
+    } finally {
+      setUpdatingProductIds((current) => {
+        const next = new Set(current);
+        next.delete(cake._id);
+        return next;
+      });
     }
   };
 
@@ -266,7 +286,12 @@ export function AdminDashboard({
   };
 
   const handleSignOut = async () => {
-    await signOut({ redirectUrl: '/admin/sign-in' });
+    setIsSigningOut(true);
+    try {
+      await signOut({ redirectUrl: '/admin/sign-in' });
+    } finally {
+      setIsSigningOut(false);
+    }
   };
 
   if (!isLoaded || !isUserLoaded) {
@@ -334,9 +359,18 @@ export function AdminDashboard({
           )}
 
           <div className="mt-6 flex flex-wrap gap-3">
-            <Button type="button" onClick={handleSignOut} className="h-10 bg-primary">
-              <LogOut className="mr-2 h-4 w-4" />
-              Logout
+            <Button
+              type="button"
+              onClick={handleSignOut}
+              disabled={isSigningOut}
+              className="h-10 bg-primary"
+            >
+              {isSigningOut ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : (
+                <LogOut className="mr-2 h-4 w-4" />
+              )}
+              {isSigningOut ? 'Signing out...' : 'Logout'}
             </Button>
             <Link
               href="/"
@@ -417,10 +451,15 @@ export function AdminDashboard({
           type="button"
           variant="outline"
           onClick={handleSignOut}
+          disabled={isSigningOut}
           className="h-10 w-full justify-start border-border bg-card text-xs font-medium text-foreground hover:bg-secondary"
         >
-          <LogOut className="mr-2 h-4 w-4 text-destructive" />
-          Logout
+          {isSigningOut ? (
+            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+          ) : (
+            <LogOut className="mr-2 h-4 w-4 text-destructive" />
+          )}
+          {isSigningOut ? 'Signing out...' : 'Logout'}
         </Button>
       </div>
     </div>
@@ -490,10 +529,15 @@ export function AdminDashboard({
               variant="outline"
               size="sm"
               onClick={() => void loadAllAdminData()}
+              disabled={isRefreshing}
               className="h-9 border-border bg-card text-xs"
             >
-              <RefreshCw className="mr-1.5 h-3.5 w-3.5" />
-              Refresh
+              {isRefreshing ? (
+                <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <RefreshCw className="mr-1.5 h-3.5 w-3.5" />
+              )}
+              {isRefreshing ? 'Refreshing...' : 'Refresh'}
             </Button>
             {activeTab !== 'add' && (
               <Button
@@ -530,8 +574,10 @@ export function AdminDashboard({
                 size="sm"
                 variant="outline"
                 onClick={() => void loadAllAdminData()}
+                disabled={isRefreshing}
               >
-                Retry
+                {isRefreshing && <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />}
+                {isRefreshing ? 'Retrying...' : 'Retry'}
               </Button>
             </div>
           )}
@@ -800,11 +846,15 @@ export function AdminDashboard({
                                 <div className="flex items-center gap-2">
                                   <Switch
                                     checked={cake.isAvailable}
+                                    disabled={updatingProductIds.has(cake._id)}
                                     aria-label={`Toggle availability for ${cake.name}`}
                                     onCheckedChange={(checked) =>
                                       void handleToggleAvailability(cake, Boolean(checked))
                                     }
                                   />
+                                  {updatingProductIds.has(cake._id) && (
+                                    <Loader2 className="h-3 w-3 animate-spin text-muted-foreground" />
+                                  )}
                                   <span className="text-xs text-muted-foreground">
                                     {cake.isAvailable ? 'Available' : 'Hidden'}
                                   </span>
@@ -813,6 +863,7 @@ export function AdminDashboard({
                               <TableCell>
                                 <button
                                   type="button"
+                                  disabled={updatingProductIds.has(cake._id)}
                                   aria-label={`Toggle top cake status for ${cake.name}`}
                                   onClick={() => void handleToggleFeatured(cake, !cake.isFeatured)}
                                   className={cn(
@@ -822,10 +873,21 @@ export function AdminDashboard({
                                       : 'border-border bg-background text-muted-foreground hover:bg-secondary'
                                   )}
                                 >
-                                  <Star
-                                    className={cn('h-3.5 w-3.5', cake.isFeatured && 'fill-current')}
-                                  />
-                                  {cake.isFeatured ? 'Top Cake' : 'Standard'}
+                                  {updatingProductIds.has(cake._id) ? (
+                                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                  ) : (
+                                    <Star
+                                      className={cn(
+                                        'h-3.5 w-3.5',
+                                        cake.isFeatured && 'fill-current'
+                                      )}
+                                    />
+                                  )}
+                                  {updatingProductIds.has(cake._id)
+                                    ? 'Updating...'
+                                    : cake.isFeatured
+                                      ? 'Top Cake'
+                                      : 'Standard'}
                                 </button>
                               </TableCell>
                               <TableCell className="text-right">
@@ -905,11 +967,15 @@ export function AdminDashboard({
                           <div className="flex items-center gap-2">
                             <Switch
                               checked={cake.isAvailable}
+                              disabled={updatingProductIds.has(cake._id)}
                               aria-label={`Toggle availability for ${cake.name}`}
                               onCheckedChange={(checked) =>
                                 void handleToggleAvailability(cake, Boolean(checked))
                               }
                             />
+                            {updatingProductIds.has(cake._id) && (
+                              <Loader2 className="h-3 w-3 animate-spin text-muted-foreground" />
+                            )}
                             <span className="text-xs text-muted-foreground">
                               {cake.isAvailable ? 'Available' : 'Hidden'}
                             </span>
@@ -1122,6 +1188,7 @@ export function AdminDashboard({
               disabled={isDeleting}
               onClick={() => void handleConfirmDelete()}
             >
+              {isDeleting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               {isDeleting ? 'Deleting...' : 'Delete Cake'}
             </AlertDialogAction>
           </AlertDialogFooter>

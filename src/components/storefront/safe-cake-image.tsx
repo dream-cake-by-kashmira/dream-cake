@@ -51,6 +51,7 @@ export function SafeCakeImage({
       <img
         src={src}
         alt={alt}
+        loading="eager"
         className={cn(fill ? 'h-full w-full' : '', className)}
         onError={() => setFailedSrc(src)}
       />

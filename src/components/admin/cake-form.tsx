@@ -53,7 +53,6 @@ import type {
   CakeToppingOption,
   CakeVariantOption,
 } from '@/lib/types';
-import { adjustVariantPricesFromStartingPrice, getStartingPrice } from '@/lib/pricing';
 import { cn } from '@/lib/utils';
 
 const CATEGORY_PRESETS = [
@@ -69,7 +68,6 @@ const CATEGORY_PRESETS = [
 
 const cakeFormSchema = z.object({
   name: z.string().trim().min(2, 'Item name must be at least 2 characters').max(140),
-  price: z.number({ message: 'Please enter a valid price' }).min(0, 'Price must be 0 or greater'),
   description: z
     .string()
     .trim()
@@ -100,10 +98,8 @@ export function CakeForm({
   onCancel,
 }: CakeFormProps) {
   const isEditing = Boolean(initialProduct);
-  const initialStartingPrice = initialProduct ? getStartingPrice(initialProduct) : 550;
 
   const [library, setLibrary] = useState<BakeryOptionLibrary>(() => readBakeryOptionLibrary());
-  const [priceBaseline, setPriceBaseline] = useState(initialStartingPrice);
 
   const [imageUrl, setImageUrl] = useState(initialProduct?.imageUrl || '');
   const [cloudinaryPublicId, setCloudinaryPublicId] = useState(
@@ -144,7 +140,6 @@ export function CakeForm({
     resolver: zodResolver(cakeFormSchema),
     defaultValues: {
       name: initialProduct?.name || '',
-      price: initialStartingPrice,
       description: initialProduct?.description || initialProduct?.shortDescription || '',
       category: initialProduct?.category || 'Birthday Cakes',
       itemType: initialProduct?.itemType || 'cake',
@@ -182,11 +177,6 @@ export function CakeForm({
     const preset = ITEM_TYPE_PRESETS[nextType];
     setValue('itemType', nextType, { shouldValidate: true });
     setValue('category', preset.defaultCategory, { shouldValidate: true });
-    const presetStartingPrice = preset.variants.length
-      ? Math.min(...preset.variants.map((variant) => variant.price))
-      : 550;
-    setValue('price', presetStartingPrice, { shouldValidate: true });
-    setPriceBaseline(presetStartingPrice);
     setVariants(preset.variants.map((v) => ({ ...v })));
     setFlavors(preset.flavors.map((f) => ({ ...f })));
     setToppings(preset.toppings.map((t) => ({ ...t })));
@@ -327,17 +317,6 @@ export function CakeForm({
       }))
       .filter((t) => t.name.length > 0);
 
-    const requestedStartingPrice = Math.max(0, Math.round(values.price));
-    const pricedVariants = adjustVariantPricesFromStartingPrice(
-      sanitizedVariants,
-      priceBaseline,
-      requestedStartingPrice
-    );
-    const startingPrice =
-      pricedVariants.length > 0
-        ? Math.min(...pricedVariants.map((variant) => variant.price))
-        : requestedStartingPrice;
-
     setIsSubmitting(true);
     try {
       const token = await tokenProvider();
@@ -384,10 +363,12 @@ export function CakeForm({
       const payload: ProductPayload = {
         ...values,
         shortDescription: values.description.slice(0, 260),
-        price: startingPrice,
+        price: sanitizedVariants.length
+          ? Math.min(...sanitizedVariants.map((variant) => variant.price))
+          : initialProduct?.price ?? 0,
         imageUrl: savedImageUrl,
         cloudinaryPublicId: savedCloudinaryPublicId,
-        variants: pricedVariants,
+        variants: sanitizedVariants,
         flavors: sanitizedFlavors,
         toppings: sanitizedToppings,
       };
@@ -403,7 +384,6 @@ export function CakeForm({
       if (!isEditing) {
         reset({
           name: '',
-          price: 550,
           description: '',
           category: 'Birthday Cakes',
           itemType: 'cake',
@@ -411,7 +391,6 @@ export function CakeForm({
           isFeatured: false,
           allowsCustomName: true,
         });
-        setPriceBaseline(550);
         setVariants(ITEM_TYPE_PRESETS.cake.variants);
         setFlavors(ITEM_TYPE_PRESETS.cake.flavors);
         setToppings(ITEM_TYPE_PRESETS.cake.toppings);
@@ -477,7 +456,7 @@ export function CakeForm({
           <div className="border-b border-border/70 pb-3">
             <h3 className="font-serif text-lg font-semibold text-foreground">Item Details</h3>
             <p className="text-xs text-muted-foreground">
-              Name, category, base price, description, and storefront visibility.
+              Name, category, description, and storefront visibility.
             </p>
           </div>
 
@@ -492,47 +471,28 @@ export function CakeForm({
             {errors.name && <p className="text-xs text-destructive">{errors.name.message}</p>}
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="cake-price">Base / Starting Price (₹) *</Label>
-              <Input
-                id="cake-price"
-                type="number"
-                min={0}
-                step="1"
-                placeholder="550"
-                {...register('price', { valueAsNumber: true })}
-                className="h-11 bg-card tabular-nums"
-              />
-              <p className="text-[11px] text-muted-foreground">
-                Changing this shifts every size/pack price by the same amount.
-              </p>
-              {errors.price && <p className="text-xs text-destructive">{errors.price.message}</p>}
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="cake-category">Category</Label>
-              <Select
-                value={currentCategory}
-                onValueChange={(val) => {
-                  if (val) setValue('category', val, { shouldValidate: true });
-                }}
-              >
-                <SelectTrigger id="cake-category" className="h-11 w-full bg-card">
-                  <SelectValue placeholder="Select category" />
-                </SelectTrigger>
-                <SelectContent>
-                  {CATEGORY_PRESETS.map((cat) => (
-                    <SelectItem key={cat} value={cat}>
-                      {cat}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              {errors.category && (
-                <p className="text-xs text-destructive">{errors.category.message}</p>
-              )}
-            </div>
+          <div className="space-y-2">
+            <Label htmlFor="cake-category">Category</Label>
+            <Select
+              value={currentCategory}
+              onValueChange={(val) => {
+                if (val) setValue('category', val, { shouldValidate: true });
+              }}
+            >
+              <SelectTrigger id="cake-category" className="h-11 w-full bg-card">
+                <SelectValue placeholder="Select category" />
+              </SelectTrigger>
+              <SelectContent>
+                {CATEGORY_PRESETS.map((cat) => (
+                  <SelectItem key={cat} value={cat}>
+                    {cat}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {errors.category && (
+              <p className="text-xs text-destructive">{errors.category.message}</p>
+            )}
           </div>
 
           <div className="space-y-2">

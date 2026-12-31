@@ -1,6 +1,7 @@
 import { MapPin } from 'lucide-react';
 import { SafeCakeImage } from '@/components/storefront/safe-cake-image';
 import { siteConfig } from '@/lib/config';
+import Link from 'next/link';
 
 export function AboutSection() {
   return (
@@ -45,7 +46,13 @@ export function AboutSection() {
             Every cake from Dream Cake by Kashmira is baked fresh for your celebration — from milestone bento cakes and birthday rosettes to ring ceremony floral designs. Choose your preferred flavour, size, custom name piping, and toppings right from our menu.
           </p>
 
-          <div className="mt-6 flex items-start gap-3 rounded-xl border border-[#e7cfc9] bg-card p-4">
+          <Link
+            href="https://www.google.com/maps/search/?api=1&query=Dream+Cake+by+Kashmira&query_place_id=ChIJUTgqhKf1-DkR0n0Zddyoix4"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Open pickup location in Google Maps: ${siteConfig.pickupLocation}`}
+            className="group mt-6 flex items-start gap-3 rounded-xl border border-[#e7cfc9] bg-card p-4 transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-[#d8b8b3] hover:bg-secondary/50 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
             <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-[#9e7339]" />
             <div>
               <p className="text-sm font-semibold text-foreground">Pickup Location</p>
@@ -56,7 +63,7 @@ export function AboutSection() {
                 Home delivery is not available at this moment. Self-pickup only.
               </p>
             </div>
-          </div>
+          </Link>
         </div>
       </div>
     </section>

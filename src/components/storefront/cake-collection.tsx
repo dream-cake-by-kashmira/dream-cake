@@ -143,6 +143,7 @@ export function CakeCollection({
       await Promise.resolve();
       if (controller.signal.aborted) return;
       pageRef.current = 1;
+      setIsLoading(true);
       await fetchBatch(1, 'replace', controller.signal);
     };
     void run();

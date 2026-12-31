@@ -1,9 +1,11 @@
 'use client';
 
 import Link from 'next/link';
+import { useState } from 'react';
 import { useClerk, useUser } from '@clerk/nextjs';
 import {
   LayoutDashboard,
+  Loader2,
   LogOut,
   PlusCircle,
   ShieldAlert,
@@ -29,6 +31,16 @@ function ClerkOwnerAdminBar({
 }: OwnerAdminBarProps) {
   const { user, isLoaded } = useUser();
   const { signOut } = useClerk();
+  const [isSigningOut, setIsSigningOut] = useState(false);
+
+  const handleSignOut = async (redirectUrl: string) => {
+    setIsSigningOut(true);
+    try {
+      await signOut({ redirectUrl });
+    } finally {
+      setIsSigningOut(false);
+    }
+  };
 
   if (!isLoaded || !user) {
     return null;
@@ -100,11 +112,16 @@ function ClerkOwnerAdminBar({
               type="button"
               variant="ghost"
               size="sm"
-              onClick={() => void signOut({ redirectUrl: '/' })}
+              onClick={() => void handleSignOut('/')}
+              disabled={isSigningOut}
               className="h-9 px-2.5 text-xs text-muted-foreground hover:text-foreground"
             >
-              <LogOut className="mr-1.5 h-3.5 w-3.5" />
-              Sign Out
+              {isSigningOut ? (
+                <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <LogOut className="mr-1.5 h-3.5 w-3.5" />
+              )}
+              {isSigningOut ? 'Signing out...' : 'Sign Out'}
             </Button>
           </div>
         </div>
@@ -130,11 +147,16 @@ function ClerkOwnerAdminBar({
           type="button"
           variant="outline"
           size="sm"
-          onClick={() => void signOut({ redirectUrl: '/admin/sign-in' })}
+          onClick={() => void handleSignOut('/admin/sign-in')}
+          disabled={isSigningOut}
           className="h-8 border-destructive/30 bg-white px-3 text-xs text-destructive hover:bg-destructive/10"
         >
-          <LogOut className="mr-1.5 h-3.5 w-3.5" />
-          Sign Out
+          {isSigningOut ? (
+            <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+          ) : (
+            <LogOut className="mr-1.5 h-3.5 w-3.5" />
+          )}
+          {isSigningOut ? 'Signing out...' : 'Sign Out'}
         </Button>
       </div>
     </section>

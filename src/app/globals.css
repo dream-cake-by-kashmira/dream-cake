@@ -90,6 +90,12 @@
   body {
     @apply bg-background text-foreground;
   }
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="switch"]:not([aria-disabled="true"]),
+  a[href] {
+    cursor: pointer;
+  }
   h1,
   h2,
   h3,

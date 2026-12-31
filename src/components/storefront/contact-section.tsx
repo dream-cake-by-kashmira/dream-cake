@@ -82,6 +82,17 @@ export function ContactSection() {
                 <p className="mt-1 text-xs text-muted-foreground">
                   Home delivery isn&apos;t available at this moment. Full street address will be shared on WhatsApp when confirming your order.
                 </p>
+                <a
+                  href="https://www.google.com/maps/search/?api=1&query=Dream+Cake+by+Kashmira&query_place_id=ChIJUTgqhKf1-DkR0n0Zddyoix4"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={cn(
+                    buttonVariants({ variant: 'outline', size: 'sm' }),
+                    'mt-3 h-8 border-border bg-card text-xs'
+                  )}
+                >
+                  Open in Google Maps
+                </a>
               </div>
             </div>
 
@@ -123,6 +134,7 @@ export function ContactSection() {
             </div>
           </div>
         </div>
+
       </div>
     </section>
   );
